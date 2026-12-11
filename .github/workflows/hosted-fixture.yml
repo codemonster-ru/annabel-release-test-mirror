@@ -1,0 +1,30 @@
+name: Synthetic Stable fixture
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        type: choice
+        options: [verify, release]
+        required: true
+permissions:
+  contents: read
+jobs:
+  qualified:
+    if: >-
+      ${{ (github.repository == 'codemonster-ru/annabel-release-test-source' ||
+           github.repository == 'codemonster-ru/annabel-release-test-mirror') &&
+          github.ref == 'refs/heads/main' && github.ref_protected &&
+          github.actor_id == '33142935' && github.run_attempt == '1' }}
+    runs-on: ubuntu-latest
+    environment: stable-fixture
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Check synthetic tag policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          FIXTURE_PHASE: ${{ inputs.phase }}
+        run: bash fixture/stable-probe.sh
